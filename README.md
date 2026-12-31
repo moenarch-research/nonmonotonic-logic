@@ -4,6 +4,8 @@
 
 Preferential consequence relations after Kraus, Lehmann and Magidor, and Reiter’s default logic, in Lean 4 on top of Mathlib.
 
+**[Tour with examples](https://moenarch-research.github.io/nonmonotonic-logic/)** · [all definitions and theorems](https://moenarch-research.github.io/nonmonotonic-logic/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -53,6 +55,14 @@ In the models for systems C and CL a state is a consistent formula. Kraus, Lehma
 A default may have any finite number of justifications, also none. Defaults with free variables stand for the set of their instances.
 
 Not covered: rational closure, system Z, cumulative monotonic systems, the proof theory of default logic, seminormal defaults as a class, circumscription, autoepistemic logic, and logic programming.
+
+## Related work
+
+* [linglib](https://github.com/linglib-community/linglib), a library for linguistics, defines cumulative, preferential and rational relations between sets of worlds, preferential models, and the least preferential relation that contains given conditionals. It proves that preferential models are sound, and that with finitely many worlds the rational relations that preserve consistency are those of total preorders. It also treats plausibility measures and probability thresholds, which this library does not. The representation theorem for preferential relations is on its list of open tasks. Here it is proved, as are those for the systems C, CL and R.
+* [formal-papers-2024](https://github.com/google-deepmind/formal-papers-2024) has a paper on nonmonotonic conditionals in formal concept analysis (arXiv:2410.04184). It shows that they satisfy the rules of a cumulative relation.
+* [formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026) has a paper on the incompleteness of quantified conditional logic (arXiv:2602.04073). There the conditional is a connective of the language. Here it is a relation between formulas.
+
+A search on GitHub for default logic in Lean found nothing.
 
 ## Checks
 
