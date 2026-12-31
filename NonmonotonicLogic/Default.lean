@@ -95,8 +95,10 @@ variable (T) in
 /-- All defaults are normal: each has the form `α : γ / γ`. -/
 def IsNormal : Prop := ∀ d ∈ T.defaults, d.justifications = [d.consequent]
 
+/-- `Γ(E)` is contained in every set that is closed in the sense of `Closed`. -/
 theorem Closed.gamma_subset (h : T.Closed S E X) : T.gamma S E ⊆ X := Set.sInter_subset_of_mem h
 
+/-- `Γ(E)` is itself closed. So it is the least closed set. -/
 theorem gamma_closed (E : Set F) : T.Closed S E (T.gamma S E) where
   facts_subset _ hφ _ hX := hX.facts_subset hφ
   isTheory := Semantics.isTheory_sInter fun _ hX => hX.isTheory
@@ -111,6 +113,8 @@ theorem gamma_anti (h : E ⊆ E') : T.gamma S E' ⊆ T.gamma S E :=
   Closed.gamma_subset ⟨(gamma_closed E).facts_subset, (gamma_closed E).isTheory,
     fun d hd hp hj => (gamma_closed E).apply d hd hp (Default.Justified.anti h hj)⟩
 
+/-- An extension is a theory that contains the facts and is closed under its own applicable
+defaults. -/
 theorem IsExtension.closed (h : T.IsExtension S E) : T.Closed S E E := by
   have := gamma_closed (S := S) (T := T) E
   rwa [show T.gamma S E = E from h] at this
@@ -184,6 +188,7 @@ def stage (E : Set F) : ℕ → Set F
 theorem stage_subset_succ (E : Set F) (n : ℕ) : T.stage S E n ⊆ T.stage S E (n + 1) :=
   Semantics.subset_Cn.trans Set.subset_union_left
 
+/-- The steps that lead to an extension grow. -/
 theorem monotone_stage (E : Set F) : Monotone (T.stage S E) :=
   monotone_nat_of_le_succ (stage_subset_succ E)
 
@@ -219,6 +224,8 @@ section Normal
 variable (hT : T.IsNormal)
 include hT
 
+/-- A normal default is justified with respect to `E` iff the negation of its conclusion is not in
+`E`. -/
 theorem IsNormal.justified_iff (hd : d ∈ T.defaults) :
     d.Justified S E ↔ S.neg d.consequent ∉ E := by simp [Default.Justified, hT d hd]
 

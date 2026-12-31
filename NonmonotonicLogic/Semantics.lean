@@ -97,8 +97,10 @@ theorem mem_modelsOf : w ∈ S.modelsOf X ↔ ∀ φ ∈ X, S.sat w φ := Iff.rf
 
 theorem mem_theoryOf {V : Set U} : α ∈ S.theoryOf V ↔ ∀ w ∈ V, S.sat w α := Iff.rfl
 
+/-- More formulas have fewer models. -/
 theorem modelsOf_anti (h : X ⊆ Y) : S.modelsOf Y ⊆ S.modelsOf X := fun _ hw φ hφ => hw φ (h hφ)
 
+/-- Fewer formulas are true in all worlds of a larger set. -/
 theorem theoryOf_anti {V W : Set U} (h : V ⊆ W) : S.theoryOf W ⊆ S.theoryOf V :=
   fun _ hφ w hw => hφ w (h hw)
 
@@ -108,31 +110,40 @@ def Cn : ClosureOperator (Set F) :=
   .mk₂ (fun X => S.theoryOf (S.modelsOf X)) (fun _ _ h _ hw => hw _ h)
     fun _ _ h _ hφ w hw => hφ w fun _ hψ => h hψ w hw
 
+/-- A formula is a consequence of `X` iff it is true in every world in which all of `X` is true. -/
 theorem mem_Cn : α ∈ S.Cn X ↔ ∀ w, (∀ φ ∈ X, S.sat w φ) → S.sat w α := Iff.rfl
 
+/-- Every premise is a consequence. -/
 theorem subset_Cn : X ⊆ S.Cn X := S.Cn.le_closure X
 
+/-- More premises have more consequences. -/
 theorem Cn_mono (h : X ⊆ Y) : S.Cn X ⊆ S.Cn Y := S.Cn.monotone h
 
 variable (S) in
 /-- A deductively closed set of formulas. -/
 def IsTheory (X : Set F) : Prop := S.Cn X ⊆ X
 
+/-- The consequences of a set are a theory. -/
 theorem isTheory_Cn : S.IsTheory (S.Cn X) := (S.Cn.idempotent X).le
 
+/-- A theory is the set of its own consequences. -/
 theorem IsTheory.Cn_eq (h : S.IsTheory X) : S.Cn X = X := h.antisymm subset_Cn
 
+/-- A theory that contains `X` contains all consequences of `X`. -/
 theorem IsTheory.Cn_subset (h : S.IsTheory Y) (hXY : X ⊆ Y) : S.Cn X ⊆ Y := (Cn_mono hXY).trans h
 
+/-- What is true in all worlds of a set is a theory. -/
 theorem isTheory_theoryOf (V : Set U) : S.IsTheory (S.theoryOf V) :=
   fun _ h w hw => h w fun _ hφ => hφ w hw
 
 theorem IsTheory.inter (hX : S.IsTheory X) (hY : S.IsTheory Y) : S.IsTheory (X ∩ Y) :=
   fun _ h => ⟨hX (Cn_mono Set.inter_subset_left h), hY (Cn_mono Set.inter_subset_right h)⟩
 
+/-- An intersection of theories is a theory. -/
 theorem isTheory_sInter {C : Set (Set F)} (h : ∀ X ∈ C, S.IsTheory X) : S.IsTheory (⋂₀ C) :=
   fun _ hφ X hX => h X hX (Cn_mono (Set.sInter_subset_of_mem hX) hφ)
 
+/-- A theory is closed under modus ponens. -/
 theorem IsTheory.mp (hX : S.IsTheory X) (h : S.imp α β ∈ X) (hα : α ∈ X) : β ∈ X :=
   hX fun w hw => (S.sat_imp w α β).mp (hw _ h) (hw _ hα)
 

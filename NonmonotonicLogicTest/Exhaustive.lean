@@ -144,12 +144,50 @@ def count (p : (Fin 8 → Fin 8) → Bool) : ℕ :=
 -- 246 relations satisfy system C. Two of them do not satisfy Loop.
 #guard count (fun N => cumulative N) = 246
 
+/-- What can be reached from `a` in fewer than `n` steps of the relation given by `N`. -/
+def reach (N : Fin 8 → Fin 8) (a : Fin 8) (n : ℕ) : List (Fin 8) :=
+  (fun l => (List.finRange 8).filter fun b => b == a || l.any fun c => sub (N c) b)^[n] []
+
 /-- Loop, for a relation given by `N`. In a chain without repetitions there are at most eight
 formulas. -/
 def loop (N : Fin 8 → Fin 8) : Bool :=
-  let step (a : Fin 8) (l : List (Fin 8)) : List (Fin 8) :=
-    (List.finRange 8).filter fun b => b == a || l.any fun c => sub (N c) b
-  (List.finRange 8).all fun a => ((step a)^[8] []).all fun b => !sub (N b) a || sub (N a) b
+  (List.finRange 8).all fun a => (reach N a 8).all fun b => !sub (N b) a || sub (N a) b
+
+/-- One more step does not reach anything new. -/
+def closed (N : Fin 8 → Fin 8) : Bool := (List.finRange 8).all fun a => reach N a 9 == reach N a 8
+
+-- Eight formulas in a chain are enough.
+#guard count (fun N => closed N) = 4096
+
+theorem mem_reach_succ {N : Fin 8 → Fin 8} {a b : Fin 8} {n : ℕ} :
+    b ∈ reach N a (n + 1) ↔ b = a ∨ ∃ c ∈ reach N a n, rel N c b := by
+  rw [reach, Function.iterate_succ_apply', ← reach]
+  simp [rel]
+
+/-- The same for system CL. -/
+theorem cumulativeLoop_iff (N : Fin 8 → Fin 8) (hN : closed N = true) :
+    IsCumulativeLoop bits (rel N) ↔ (cumulative N && loop N) = true := by
+  have hN : ∀ a, reach N a 9 = reach N a 8 := by simpa [closed] using hN
+  have key : ∀ a b, b ∈ reach N a 8 ↔ Relation.ReflTransGen (rel N) a b := by
+    refine fun a b => ⟨?_, fun h => ?_⟩
+    · have : ∀ n, ∀ b ∈ reach N a n, Relation.ReflTransGen (rel N) a b := by
+        intro n
+        induction n with
+        | zero => simp [reach]
+        | succ n ih =>
+          intro b hb
+          rcases mem_reach_succ.mp hb with rfl | ⟨c, hc, hcb⟩
+          exacts [.refl, (ih c hc).tail hcb]
+      exact this 8 b
+    · induction h with
+      | refl => exact mem_reach_succ.mpr (.inl rfl)
+      | tail _ hbc ih => rw [← hN]; exact mem_reach_succ.mpr (.inr ⟨_, ih, hbc⟩)
+  have hloop : loop N = true ↔
+      ∀ a, ∀ b ∈ reach N a 8, rel N b a → rel N a b := by
+    simp [loop, rel, or_iff_not_imp_left]
+  rw [Bool.and_eq_true, ← cumulative_iff, hloop]
+  exact ⟨fun h => ⟨h.toIsCumulative, fun a b hb => h.loop ((key a b).mp hb)⟩,
+    fun h => ⟨h.1, fun {a b} hab => h.2 a b ((key a b).mpr hab)⟩⟩
 
 #guard count (fun N => cumulative N && loop N) = 244
 

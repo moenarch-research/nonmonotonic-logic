@@ -79,6 +79,7 @@ def orModel : CumulativeModel (finsets (Fin 3)) where
   prec _ _ := False
   smooth _ _ hs := .inl ⟨hs, fun _ _ => id⟩
 
+/-- The preference of `orModel` is a strict partial order. -/
 theorem orModel_isOrdered : orModel.IsOrdered := ⟨fun _ => id, fun h _ => h⟩
 
 /-- System **CL** does not give the rule Or. -/

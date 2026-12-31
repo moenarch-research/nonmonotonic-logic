@@ -185,6 +185,8 @@ theorem toCumulativeModel_cons : M.toCumulativeModel.Cons = M.Cons := by
   simp only [CumulativeModel.Cons, CumulativeModel.Holds, toCumulativeModel,
     Set.mem_singleton_iff, forall_eq, Cons]
 
+/-- The cumulative model of a preferential model is ordered: its preference is a strict partial
+order. -/
 theorem toCumulativeModel_isOrdered : M.toCumulativeModel.IsOrdered := ⟨M.irrefl, M.trans⟩
 
 /-- The consequence relation of a preferential model satisfies system **P**. -/
