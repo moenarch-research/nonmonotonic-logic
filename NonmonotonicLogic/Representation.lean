@@ -82,6 +82,7 @@ theorem iff_normal (hS : S.Compact) : R α β ↔ ∀ w ∈ normal S R α, S.sat
   obtain ⟨Y, hY, hfin, hβY⟩ := hS {γ | R α γ} β hβ
   exact h.of_finite hfin hY hβY
 
+/-- A formula that does not lead to a contradiction has a normal world. -/
 theorem normal_nonempty (hS : S.Compact) (hα : ¬ R α S.bot) : (normal S R α).Nonempty := by
   by_contra hn
   exact hα ((h.iff_normal hS).mpr fun w hw => absurd ⟨w, hw⟩ hn)
@@ -314,6 +315,7 @@ def model (hS : S.Compact) : PreferentialModel.{max u v} S where
     · exact .inr ⟨⟨(γ, n), hn⟩, ⟨h.sat_of_mem_normal hn, hmin⟩, hγ⟩
     · exact .inl ⟨hs, fun t ht hts => (h.less_or_less hts).elim (hmin t ht) hγ⟩
 
+/-- The model built for a rational relation is ranked. -/
 theorem model_isRanked (hS : S.Compact) : (h.model hS).IsRanked := fun hrt => h.less_or_less hrt
 
 theorem model_cons (hS : S.Compact) : (h.model hS).Cons = R := by
@@ -357,6 +359,7 @@ inductive Derivable (S : Semantics U F) (K : F → F → Prop) : F → F → Pro
 
 variable {K : F → F → Prop}
 
+/-- What system P derives from a set of conditionals is a preferential relation. -/
 theorem Derivable.isPreferential : IsPreferential S (Derivable S K) where
   refl := .refl
   left_equiv := .left_equiv
